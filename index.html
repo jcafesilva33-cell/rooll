@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculador NR - Grade 12x20</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .controls {
+            background: #1e1e1e;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+            text-align: center;
+            width: 320px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        input {
+            width: 80%;
+            padding: 12px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            border: 2px solid #444;
+            background: #252525;
+            color: white;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .btn-group { display: flex; gap: 10px; justify-content: center; }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-search { background: #28a745; color: white; }
+        .btn-clear { background: #dc3545; color: white; }
+        button:hover { opacity: 0.8; }
+
+        #display-result {
+            margin-top: 15px;
+            height: 40px;
+            line-height: 40px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* Estrutura do Histórico em Grade */
+        .history-wrapper {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            /* Largura para 12 itens de 40px + gaps */
+            width: 540px; 
+        }
+
+        h3 { margin: 0 0 10px 0; font-size: 0.8rem; color: #777; text-transform: uppercase; letter-spacing: 1px; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr); /* 12 colunas fixas */
+            gap: 6px;
+            /* A nova linha aparece no topo (inverte a ordem das linhas) */
+            display: flex;
+            flex-wrap: wrap-reverse; 
+            flex-direction: row-reverse;
+            justify-content: flex-start;
+        }
+
+        .box {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="controls">
+    <input type="number" id="numIn" placeholder="Número (1-36)" min="1" max="36">
+    <div class="btn-group">
+        <button class="btn-search" onclick="adicionar()">PESQUISAR</button>
+        <button class="btn-clear" onclick="limpar()">LIMPAR</button>
+    </div>
+    <div id="display-result"></div>
+</div>
+
+<div class="history-wrapper">
+    <h3>Histórico (Linhas de 12 | Da direita para esquerda)</h3>
+    <div class="grid-container" id="grid">
+        </div>
+</div>
+
+<script>
+    const cores = {
+        1:{n:"V", c:"#FF0000"}, 2:{n:"G", c:"#234d18"}, 3:{n:"A", c:"#0000FF"},
+        4:{n:"G", c:"#234d18"}, 5:{n:"V", c:"#FF0000"}, 6:{n:"Y", c:"#FFFF00"},
+        7:{n:"A", c:"#0000FF"}, 8:{n:"Y", c:"#FFFF00"}, 9:{n:"V", c:"#FF0000"},
+        10:{n:"Y", c:"#FFFF00"}, 11:{n:"Y", c:"#FFFF00"}, 12:{n:"A", c:"#0000FF"},
+        13:{n:"Y", c:"#FFFF00"}, 14:{n:"V", c:"#FF0000"}, 15:{n:"G", c:"#234d18"},
+        16:{n:"V", c:"#FF0000"}, 17:{n:"G", c:"#234d18"}, 18:{n:"A", c:"#0000FF"},
+        19:{n:"G", c:"#234d18"}, 20:{n:"V", c:"#FF0000"}, 21:{n:"G", c:"#234d18"},
+        22:{n:"A", c:"#0000FF"}, 23:{n:"Y", c:"#FFFF00"}, 24:{n:"V", c:"#FF0000"},
+        25:{n:"G", c:"#234d18"}, 26:{n:"A", c:"#0000FF"}, 27:{n:"Y", c:"#FFFF00"},
+        28:{n:"A", c:"#0000FF"}, 29:{n:"A", c:"#0000FF"}, 30:{n:"Y", c:"#FFFF00"},
+        31:{n:"V", c:"#FF0000"}, 32:{n:"G", c:"#234d18"}, 33:{n:"V", c:"#FF0000"},
+        34:{n:"G", c:"#234d18"}, 35:{n:"A", c:"#0000FF"}, 36:{n:"Y", c:"#FFFF00"}
+    };
+
+    function adicionar() {
+        const val = document.getElementById('numIn').value;
+        const resDiv = document.getElementById('display-result');
+        const grid = document.getElementById('grid');
+
+        if (cores[val]) {
+            const d = cores[val];
+            
+            // Atualiza display central
+            resDiv.style.display = 'block';
+            resDiv.style.backgroundColor = d.c;
+            resDiv.style.color = (val == 6 || val == 8 || val >= 10 && val <= 11 || val == 13 || val == 23 || val == 27 || val == 30 || val == 36) ? "black" : "white";
+            resDiv.innerText = val;
+
+            // Cria quadradinho do histórico
+            const box = document.createElement('div');
+            box.className = 'box';
+            box.style.backgroundColor = d.c;
+            box.style.color = resDiv.style.color;
+            box.innerText = val;
+
+            // Limite de 20 linhas (240 números)
+            if (grid.children.length >= 240) {
+                grid.removeChild(grid.lastChild);
+            }
+
+            // Insere no início
+            grid.prepend(box);
+
+            document.getElementById('numIn').value = "";
+            document.getElementById('numIn').focus();
+        }
+    }
+
+    function limpar() {
+        document.getElementById('grid').innerHTML = "";
+        document.getElementById('display-result').style.display = 'none';
+        document.getElementById('numIn').value = "";
+    }
+
+    // Atalho tecla Enter
+    document.getElementById('numIn').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') adicionar();
+    });
+</script>
+
+</body>
+</html>
